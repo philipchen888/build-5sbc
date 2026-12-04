@@ -1,7 +1,7 @@
 Compile vendor's kernel:
 
 Install ovmerge from  https://github.com/raspberrypi/utils
-sudo apt install cmake libfdt-dev
+sudo dnf install cmake libfdt-devel
 git clone https://github.com/raspberrypi/utils.git
 cd utils
 cmake .

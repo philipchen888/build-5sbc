@@ -1,34 +1,33 @@
 Plugin 1TB SSD to PC.
 lsblk -f
-sudo mkdir -p /mnt/yocto-ssd
-sudo mount /dev/sda2 /mnt/yocto-ssd
-df -h /mnt/yocto-ssd
-ls -la /mnt/yocto-ssd
-sudo mkdir -p /mnt/yocto-ssd/yocto-cache/download
-sudo mkdir -p /mnt/yocto-ssd/yocto-cache/sstate-cache
-sudo mkdir -p /mnt/yocto-ssd/yocto-tmp
-sudo chown -R philipchen:philipchen /mnt/yocto-ssd/yocto-cache /mnt/yocto-ssd/yocto-tmp
-cat /etc/fstab
-echo "UUID=f73d9024-2f62-4429-ad46-7696fe627250 /mnt/yocto-ssd ext4 defaults,noatime,nofail 0 2" | sudo tee -a /etc/fstab
-cat /etc/fstab
+sudo mkdir -p /mnt/ssd
+sudo blkid -s UUID -o value /dev/sda3
+echo "UUID=ebec608d-23c8-4f44-a207-4721266c8667 /mnt/ssd  ext4  defaults,nofail,x-systemd.automount,x-systemd.device-timeout=5  0  2" | sudo tee -a /etc/fstab
 sudo systemctl daemon-reload
 sudo mount -a
-findmnt /mnt/yocto-ssd
-sudo mkdir -p /mnt/yocto-ssd/yocto-cache/download
-sudo mkdir -p /mnt/yocto-ssd/yocto-cache/sstate-cache
-sudo mkdir -p /mnt/yocto-ssd/yocto-tmp
-sudo chown -R philipchen:philipchen /mnt/yocto-ssd/yocto-cache /mnt/yocto-ssd/yocto-tmp
-df .
-shopt -s dotglob
-mv ~/download/* /mnt/yocto-ssd/yocto-cache/download/ 2>/dev/null
-mv ~/sstate-cache/* /mnt/yocto-ssd/yocto-cache/sstate-cache/ 2>/dev/null
-shopt -u dotglob
-df .
-vi local-rpi4b.conf ( add
-DL_DIR = "/mnt/yocto-ssd/yocto-cache/download"
-SSTATE_DIR = "/mnt/yocto-ssd/yocto-cache/sstate-cache"
-TMPDIR = "/mnt/yocto-ssd/yocto-tmp/rpi4b"
-)
+sudo mkdir -p /mnt/ssd/download
+sudo mkdir -p /mnt/ssd/sstate-cache
+sudo chown -R $USER:$USER /mnt/ssd
+sudo rsync -aHAX --info=progress2 ~/download/ /mnt/ssd/download/
+sudo rsync -aHAX --info=progress2 ~/sstate-cache /mnt/ssd/sstate-cache
+sudo du -sh ~/download /mnt/ssd/download
+sudo du -sh ~/sstate-cache /mnt/ssd/sstate-cache
+sudo rm -rf ~/download ~/sstate-cache
+ln -s /mnt/ssd/download ~/download
+ln -s /mnt/ssd/sstate-cache ~/sstate-cache
+ls -ld ~/download
+ls -ld ~/sstate-cache
+df -h ~/
 
-Before power down PC or When done yocto, sudo umount /mnt/yocto-ssd
-The result is in /mnt/yocto-ssd/yocto-tmp/rpi4b/deploy/images/raspberrypi4-64/core-image-weston-raspberrypi4-64.rootfs.wic.bz2
+Before power down PC or When done yoctor:
+sudo systemctl stop mnt-ssd.automount
+sudo umount /mnt/ssd
+sudo umount /dev/sda*
+udisksctl power-off -b /dev/sda
+Eject 1TB SSD from PC.
+
+Plugin 1TB SSD to PC.
+sudo systemctl daemon-reload
+sudo mount -a
+ll /mnt/ssd
+run yocto.

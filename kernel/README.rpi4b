@@ -1,8 +1,5 @@
 Compile vendor's kernel:
 
-sudo dnf groupinstall "Development Tools" && sudo dnf install git bc bison flex openssl-devel elfutils-libelf-devel ncurses-devel gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
-sudo dnf install gcc-c++
-
 Install ovmerge from  https://github.com/raspberrypi/utils
 sudo dnf install cmake libfdt-devel
 git clone https://github.com/raspberrypi/utils.git
