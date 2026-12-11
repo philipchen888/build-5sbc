@@ -5,8 +5,9 @@ Parts needed:
 2. WD Black SN770 1TB NVMe SSD.
 3. Sandisk 64GB micro sdcard.
 4. usb3 stick.
-5. Host PC with fedora 44.
-6. ASUS USB-BT500 bluetooth usb dongle.
+5. USB3 1TB SSD.
+6. Host PC with fedora 44.
+7. ASUS USB-BT500 bluetooth usb dongle.
 
 Steps to build rpi4b, rpi5, opi5+, rockpi4b, roc-rk3328-cc sdcard image:
 
@@ -44,16 +45,22 @@ Steps to build rpi4b, rpi5, opi5+, rockpi4b, roc-rk3328-cc sdcard image:
    Use ovmerge to change bcm2712-rpi-5-b.dts to include some dtoverlay ( uart2, vc4, i2c, spi etc.).
    make MYCHIP=bcm2712 kernel
 
-4. cd ~/build-5sbc/debian         ( Build debian bookworm, trixie, forky images )
+4. cd ~/build-5sbc/debian      ( Build debian bookworm, trixie, forky images )
 
-5. cd ~/build-5sbc/ubuntu         ( Build ubuntu noble, questing, resolute images )
+5. cd ~/build-5sbc/ubuntu      ( Build ubuntu noble, questing, resolute images )
 
-6. cd ~/build-5sbc/fedora         ( Build fedora image )
+6. cd ~/build-5sbc/fedora      ( Build fedora image )
 
-7. cd ~/build-5sbc/flightaware    ( Build flightaware )
+7. cd ~/build-5sbc/flightaware ( Build flightaware )
 
-8. cd ~/build-5sbc/yocto          ( Build yocto image )
+8. cd ~/build-5sbc/yocto       ( Build yocto image )
 
-9. cd ~/build-5sbc/buildroot      ( Build buildroot image )
+9. cd ~/build-5sbc/buildroot   ( Build buildroot image )
 
-10. cd ~/build-5sbc/android       ( Build android image )
+10. cd ~/build-5sbc/android    ( Build android image )
+
+11. cd ~/build-5sbc/forky-iso  ( Build forky image using forky-iso )
+
+12. cd ~/build-5sbc/ubuntu-iso ( Build ubuntu image using ubuntu-iso )
+
+13. cd ~/build-5sbc/fedora-iso ( Build fedora image using fedora-iso )

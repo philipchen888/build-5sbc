@@ -1,0 +1,78 @@
+Build fedora sdcard image for orangepi 5 plus, rockpi4b and roc-rk3328-cc:
+
+cd ~/Downloads
+wget https://archives.fedoraproject.org/pub/fedora/linux/releases/45/Workstation/aarch64/images/Fedora-Workstation-Disk-45-1.4.aarch64.raw.xz
+
+Plugin USB3 1TB SSD to PC.
+sudo ./mksdcardimg.sh
+sudo mkfs.vfat /dev/sda1
+sudo fdisk -l /dev/sda
+xzcat ~/Downloads/Fedora-Workstation-Disk-45-1.4.aarch64.raw.xz | sudo dd status=progress bs=4096 of=/dev/sda skip=4352 seek=4352 conv=notrunc,fsync
+Eject USB3 1TB SSD from PC.
+
+Plugin sdcard, USB3 1TB SSD and ethernet cable to roc-rk3328-cc. Power on roc-rk3328-cc.
+Plugin USB3 1TB SSD and ethernet cable to orangepi 5 plus/rockpi4b. Power on orangepi 5 plus/rockpi4b.
+
+Disable power saving and screen saver.
+sudo systemctl start sshd.service
+sudo systemctl enable sshd.service
+sudo ifconfig
+ssh-keygen -R 192.168.86.22
+ssh linaro@192.168.86.22
+df .
+uname -a
+cat /etc/fedora-release
+rpm -qa | grep -i kernel
+sudo dnf install kernel-devel-7.2.11-300.fc45.aarch64
+rpm -qa | grep -i kernel
+add: exclude=kernel* to /etc/dnf/dnf.conf
+sudo dnf update
+sudo grub2-editenv create
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+sudo sudo grubby --set-default /boot/vmlinuz-7.2.11-300.fc45.aarch64
+sudo grubby --default-kernel
+sudo grubby --info DEFAULT
+sudo grubby --info /boot/vmlinuz-7.2.11-300.fc45.aarch64
+sudo ls -l /boot/loader/entries
+sync
+free
+sudo reboot
+
+ssh-keygen -R 192.168.86.22
+ssh linaro@192.168.86.22
+df .
+uname -a
+cat /etc/fedora-release
+sudo dnf install speedtest-cli glmark2-es2-wayland mpv yt-dlp pavucontrol openssl-devel vsftpd vlc pandoc
+
+speedtest-cli --secure
+glmark2-es2-wayland
+
+aplay -l
+pavucontrol  ( select hdmi as default )
+
+firefox -> youtube.com -> search YmDNhi07_Ho
+
+sudo vi /etc/vsftpd/vsftpd.conf
+sudo systemctl restart vsftpd
+sudo firewall-cmd --add-service=ftp --permanent
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-all
+
+Do follows on PC, then ftp swan.mp4 to sbc.
+(
+git clone https://github.com/yt-dlp/yt-dlp.git
+cd yt-dlp
+make 
+cd ../
+(rk3328) ~/yt-dlp/yt-dlp -f 'bestvideo[ext=mp4]+bestaudio[ext=m4a]' 3qrKjywjo7Q -o "temp_%(id)s.%(ext)s" --exec "ffmpeg -y -i {} -vf scale=1024:640 -r 10 -b:v 2M -c:a copy swan.mp4 && rm {}"
+(opi5,rockpi4b) ~/yt-dlp/yt-dlp -f 'bestvideo[ext=mp4]+bestaudio[ext=m4a]' 3qrKjywjo7Q -o swan.mp4
+)
+
+mpv swan.mp4
+ffplay -autoexit swan.mp4
+cvlc swan.mp4
+
+Except rockpi4b, plugin ASUS BT500 bluetooth usb dongle to sbc.
+sudo rfkill list
+bluetoothctl -> scan on -> scan off -> exit

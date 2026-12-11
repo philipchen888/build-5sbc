@@ -13,6 +13,7 @@ CONFIG_SPI_SPIDEV=y
 CONFIG_DRM_ROCKCHIP=y
 CONFIG_ROCKCHIP_SARADC=y
 CONFIG_PHY_ROCKCHIP_INNO_HDMI=y
+CONFIG_BTRFS_FS=y
 )
 
 vi ./linux-rockpi4b/arch/arm64/boot/dts/rockchip/rk3399-rock-pi-4.dtsi ( add

@@ -12,7 +12,7 @@ which ovmerge
 git clone https://github.com/raspberrypi/linux --depth=1 -b rpi-7.2.y
 mv linux linux-rpi5
 
-vi ./linux-rpi5/arch/arm64/configs/bcm2712_defconfig ( delete CONFIG_CMDLINE, change CONFIG_I2C_CHARDEV=m to CONFIG_I2C_CHARDEV=y )
+vi ./linux-rpi5/arch/arm64/configs/bcm2712_defconfig ( delete CONFIG_CMDLINE, change CONFIG_I2C_CHARDEV=m to CONFIG_I2C_CHARDEV=y, change CONFIG_BTRFS_FS=m to CONFIG_BTRFS_FS=y )
 cd ./linux-rpi5/arch/arm64/boot/dts/broadcom
 
 To enable fan and disable bluetooth:

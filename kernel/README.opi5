@@ -13,6 +13,7 @@ CONFIG_SPI_SPIDEV=y
 CONFIG_DRM_ROCKCHIP=y
 CONFIG_ROCKCHIP_SARADC=y
 CONFIG_PHY_ROCKCHIP_INNO_HDMI=y
+CONFIG_BTRFS_FS=y
 )
 
 vi ./linux-opi5/drivers/gpu/drm/rockchip/dw_hdmi_qp-rockchip.c ( change plat_data.max_bpc = 10; to plat_data.max_bpc = 8; )

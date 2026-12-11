@@ -1,0 +1,169 @@
+Build ubuntu-iso sdcard image for orangepi5 plus, rockpi4b and roc-rk3328-cc:
+
+Need external fan !!
+ubuntu-26.10 needs 6GB DDR !! So use ubuntu-25.10 for rockpi4b and rk3328.
+
+(roc-rk3328-cc) Install ubuntu from USB3 1TB SSD ubuntu iso to usb3 stick.
+(rockpi4b)      Install ubuntu from USB3 1TB SSD ubuntu iso to NVMe-SSD.
+(opi5+)         Install ubuntu from USB3 1TB SSD ubuntu iso to NVMe-SSD.
+
+Input files: ../kernel/linux-rk3328/tmp/lib/modules
+             ../kernel/linux-rk3328/tmp/boot/
+             ../kernel/linux-rockpi4b/tmp/lib/modules
+             ../kernel/linux-rockpi4b/tmp/boot/
+             ../kernel/linux-opi5/tmp/lib/modules
+             ../kernel/linux-opi5/tmp/boot/
+
+cd ~/Downloads
+wget https://cdimage.ubuntu.com/ubuntu/releases/questing/release/ubuntu-25.10-desktop-arm64.iso
+wget https://cdimage.ubuntu.com/ubuntu/releases/26.10/release/ubuntu-26.10-desktop-arm64.iso
+
+cd ~/build-5sbc/ubuntu-iso
+
+Plugin USB3 1TB SSD to PC.
+sudo ./mksdcardimg.sh
+sudo mkfs.vfat /dev/sda1
+sudo fdisk -l /dev/sda
+sudo mount /dev/sda1 /mnt
+(opi5) sudo 7z x ~/Downloads/ubuntu-26.10-desktop-arm64.iso -o/mnt && sync && sudo umount /mnt
+(rockpi4b, rk3328) sudo 7z x ~/Downloads/ubuntu-25.10-desktop-arm64.iso -o/mnt && sync && sudo umount /mnt
+Eject USB3 1TB SSD from PC.
+
+Plugin NVMe-SSD to PC.    ( roc-rk3328-cc use usb3 stick )
+sudo ./erasetarget.sh
+Eject NVMe-SSD from PC.   ( roc-rk3328-cc use usb3 stick )
+
+Plugin sdcard, USB3 1TB SSD to UDB3 slot of roc-rk3328-cc, usb3 stick and ethernet cable to roc-rk3328-cc. Power on roc-rk3328-cc.
+Plugin NVMe-SSD, USB3 1TB SSD and ethernet cable to rockpi4b/opi5. Power on rockpi4b/opi5.
+
+Select install
+Double click Install Ubuntu LTS icon.
+Erase disk.  ( if no NVMe SSD detected, power off/on again )
+Contine till finished. Restart.
+
+Remove USB3 1TB SSD from opi5/rockpi4b/roc-rk3328-cc.
+Plugin NVMe-SSD/usb3 stick to PC.
+sudo fdisk -l /dev/sda
+sudo e2label /dev/sda2 rootfs
+sudo blkid /dev/sda1 ( write down UUID )
+sudo blkid /dev/sda2 ( write down UUID )
+sudo mount /dev/sda2 /mnt
+(rk3328)   sudo cp -r ../kernel/linux-rk3328/tmp/lib/modules/* /mnt/lib/modules
+(rk3328)   sudo cp -r ../kernel/linux-rk3328/tmp/boot/* /mnt/boot
+(rockpi4b) sudo cp -r ../kernel/linux-rockpi4b/tmp/lib/modules/* /mnt/lib/modules
+(rockpi4b) sudo cp -r ../kernel/linux-rockpi4b/tmp/boot/* /mnt/boot
+(opi5)     sudo cp -r ../kernel/linux-opi5/tmp/lib/modules/* /mnt/lib/modules
+(opi5)     sudo cp -r ../kernel/linux-opi5/tmp/boot/* /mnt/boot
+ls -la /mnt/boot
+sudo touch /mnt/boot/grub/grub.cfg
+sudo vi /mnt/boot/grub/grub.cfg ( delete everything, add
+set timeout=5
+set default="Boot UUID"
+set menu_color_normal=white/black
+set menu_color_highlight=white/green
+
+menuentry "Boot UUID" {
+    search --no-floppy --fs-uuid --set=root d9f66b23-9b3d-4c90-9f58-ccf99c0e88fa
+    echo    'Loading Linux 7.2.0-dirty ...'
+    linux /boot/vmlinuz-7.2.0-dirty root=LABEL=rootfs rootwait rw rootdelay=10
+    echo    'Loading initial ramdisk ...'
+    initrd /boot/initrd.img-7.3.0-15-generic
+    devicetree /boot/dtb/rockchip/rk3588-orangepi-5-plus.dtb
+}
+)
+Note: update above UUID, devicetree accordingly. rk3328 change to rootdelay=50
+(opi5) sudo mkdir -p /mnt/lib/firmware/arm/mali/arch10.8/
+(opi5) sudo rm -f /mnt/lib/firmware/arm/mali/arch10.8/*
+(opi5) sudo wget https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/arm/mali/arch10.8/mali_csffw.bin -P /mnt/lib/firmware/arm/mali/arch10.8/
+(opi5) sudo chmod 644 /mnt/lib/firmware/arm/mali/arch10.8/mali_csffw.bin
+(opi5) sudo echo "panthor" | sudo tee /mnt/etc/modules-load.d/panthor.conf
+(rockpi4b) sudo mkdir -p /mnt/lib/firmware/brcm
+(rockpi4b) sudo cp ../packages/brcmfmac* /mnt/lib/firmware/brcm
+(rockpi4b) sudo cp ../packages/BCM* /mnt/lib/firmware/brcm
+sync; sudo umount /mnt;
+Eject NVMe-SSD/usb3 stick from PC.
+
+(rockpi4b) Remove ethernet cable.
+Plugin NVMe SSD/usb3 stick to opi5+/rockpi4b/roc-rk3328-cc. Plugin ethernet cable to opi5+/roc-rk3328-cc. Power on opi5+/rockpi4b/roc-rk3328-cc.
+Login:
+Username: linaro
+Password: linaro
+(rockpi4b) Setup wifi.
+Disable power saving, auto suspend and screen saver.
+sudo apt update
+sudo apt install net-tools openssh-server pulseaudio-utils
+sudo ifconfig
+ssh-keygen -R 192.168.86.250
+ssh linaro@192.168.86.250
+df .
+uname -a
+lsb_release -a
+sudo dpkg-reconfigure tzdata
+sudo dpkg-reconfigure locales
+date
+sudo apt update
+apt-mark showmanual | grep -E 'linux|kernel|flash'
+apt-cache depends linux-generic-hwe-26.04
+sudo apt remove linux-generic-hwe-26.04 linux-image-generic-hwe-26.04 linux-headers-generic-hwe-26.04 flash-kernel
+sudo dpkg --configure -a
+sudo apt -f install
+sudo apt autoremove
+cd /lib/firmware/rtl_bt
+sudo zstd -d rtl8761bu_fw.bin.zst
+sudo zstd -d rtl8761bu_config.bin.zst
+cd
+sudo apt update; sudo apt upgrade -y; sudo apt dist-upgrade -y;
+If stuck at snapd, use another terminal do : sudo pkill snapd
+                                             sudo apt remove snapd
+sync
+free
+sudo update-initramfs -u -k $(uname -r)
+sudo vi /boot/grub/grub.cfg ( delete everything, add
+set timeout=5
+set default="Boot UUID"
+set menu_color_normal=white/black
+set menu_color_highlight=white/green
+
+menuentry "Boot UUID" {
+    search --no-floppy --fs-uuid --set=root 7931596e-eb02-47cf-b7bf-f853aa110889
+    echo    'Loading Linux 7.2.0-dirty ...'
+    linux /boot/vmlinuz-7.2.0-dirty root=LABEL=rootfs rootwait rw rootdelay=10
+    echo    'Loading initial ramdisk ...'
+    initrd /boot/initrd.img-7.2.0-dirty
+    devicetree /boot/dtb/rockchip/rk3588-orangepi-5-plus.dtb
+}
+)
+Note: update above UUID, devicetree accordingly. rk3328 change to rootdelay=50
+sync
+sudo reboot
+
+uname -a
+lsb_release -a
+date
+
+sudo apt install python3-pip python3-setuptools ffmpeg mpv glmark2-es2-wayland pandoc vlc vlc-plugin-video-output pavucontrol git vsftpd 
+
+glmark2-es2-wayland
+
+aplay -l
+pavucontrol ( set hdmi as default )
+
+Do follows on PC, then ftp swan.mp4 to sbc.
+(
+git clone https://github.com/yt-dlp/yt-dlp.git
+cd yt-dlp
+make
+cd ../
+(rk3328) ~/yt-dlp/yt-dlp -f 'bestvideo[ext=mp4]+bestaudio[ext=m4a]' 3qrKjywjo7Q -o "temp_%(id)s.%(ext)s" --exec "ffmpeg -y -i {} -vf scale=1024:640 -r 10 -b:v 2M -c:a copy swan.mp4 && rm {}"
+(opi5,rockpi4b) ~/yt-dlp/yt-dlp -f 'bestvideo[ext=mp4]+bestaudio[ext=m4a]' 3qrKjywjo7Q -o swan.mp4
+)
+
+mpv swan.mp4
+ffplay -autoexit swan.mp4
+cvlc --gl=wgl --glconv=any swan.mp4
+
+Except rockpi4b, Plugin ASUS USB-BT500 bluetooth usb dongle to sbc.
+sudo rfkill list
+hciconfig hci0
+hcitool dev
+hciconfig -a

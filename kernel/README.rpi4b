@@ -12,7 +12,7 @@ which ovmerge
 git clone https://github.com/raspberrypi/linux --depth=1 -b rpi-7.2.y
 mv linux linux-rpi4b
 
-vi ./linux-rpi4b/arch/arm64/configs/bcm2711_defconfig ( delete CONFIG_CMDLINE, change CONFIG_I2C_CHARDEV=m to CONFIG_I2C_CHARDEV=y )
+vi ./linux-rpi4b/arch/arm64/configs/bcm2711_defconfig ( delete CONFIG_CMDLINE, change CONFIG_I2C_CHARDEV=m to CONFIG_I2C_CHARDEV=y, change CONFIG_BTRFS_FS=m to CONFIG_BTRFS_FS=y )
 cd ./linux-rpi4b/arch/arm/boot/dts/broadcom
 cp bcm2711-rpi-4-b.dts bcm2711-rpi-4-b.dts.org
 cp bcm2711.dtsi bcm2711.dtsi.org
