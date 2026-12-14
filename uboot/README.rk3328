@@ -1,7 +1,9 @@
 Compile uboot:
 
+Note: Use PC fedora 44 to compile u-boot v2025.10
+
 \rm -rf u-boot
-git clone https://github.com/u-boot/u-boot.git -b v2025.10 --depth=1
+git clone --depth=1 -b v2025.10 https://source.denx.de/u-boot/u-boot.git
 
 To boot extlinux:
 vi ./u-boot/configs/roc-cc-rk3328_defconfig ( append:
@@ -29,7 +31,7 @@ CONFIG_CMD_BOOTEFI=y
 
 make -f Makefile.rk3328 u-boot
 
-The results are in ./out/u-boot.img, idbloader.img, trust.img
+The results are in ./u-boot/idbloader.img uboot.img trust.img
 
 Plugin sdcard to PC.
 sudo ./mkuboot.sh

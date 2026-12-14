@@ -1,21 +1,15 @@
-export ARCH=arm64
+export ARCH=arm
 export OUT=$(PWD)/out
 export CROSS_COMPILE=/usr/bin/aarch64-linux-gnu-
 export BL31=$(PWD)/rk3328-rkbin/rk33/rk3328_bl31_v1.34.bin
 
-u-boot: cleanuboot builduboot postbuilduboot
-
-cleanuboot:
-	\rm -f $(OUT)/idbloader.img
-	\rm -f $(OUT)/rk3328_loader_ddr786_v1.06.243.bin
-	\rm -f $(OUT)/trust.img
-	\rm -f $(OUT)/uboot.img
+u-boot: builduboot postbuilduboot
 
 builduboot:
 	\rm -rf out; mkdir out;
 	cd u-boot; \
 	make clean; \
-	make ARCH=arm64 roc-cc-rk3328_defconfig; \
+	make ARCH=arm NO_PYLIBFDT=1 roc-cc-rk3328_defconfig; \
 	make all -j1
 
 postbuilduboot:

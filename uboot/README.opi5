@@ -14,12 +14,12 @@ change to
 
 The result is in ./RK3588_NOR_FLASH.img
 
-Download Orangepi5plus_1.2.2_debian_bookworm_desktop_xfce_linux6.1.99.7z from http://www.orangepi.org/html/hardWare/computerAndMicrocontrollers/service-and-support/Orange-Pi-5-plus-32GB.html
-7z x Orangepi5plus_1.2.2_debian_bookworm_desktop_xfce_linux6.1.99.7z
+Download Orangepi5plus_1.2.2_debian_trixie_desktop_gnome_linux6.18.49.7z from http://www.orangepi.org/html/hardWare/computerAndMicrocontrollers/service-and-support/Orange-Pi-5-plus-32GB.html
+7z x Orangepi5plus_1.2.2_debian_trixie_desktop_gnome_linux6.18.49.7z
 Burn debian trixie desktop image to sdcard.
 Plugin sdcard to PC.
 sudo umount /dev/sda*
-sudo dd if=~/Downloads/Orangepi5plus_1.2.2_debian_bookworm_desktop_xfce_linux6.1.99.img of=/dev/sda bs=4096 conv=notrunc,fsync status=progress 
+sudo dd if=~/Downloads/Orangepi5plus_1.2.2_debian_trixie_desktop_gnome_linux6.18.49.img of=/dev/sda bs=4096 conv=notrunc,fsync status=progress 
 sudo partprobe /dev/sda
 sudo mount /dev/sda1 /mnt
 cp ./RK3588_NOR_FLASH.img /mnt/home/orangepi
@@ -42,23 +42,62 @@ After step 1,2 done, Boot NVMe without sdcard.
 
 Mainline u-boot:
 
-git clone https://github.com/radxa/rkbin.git -b master --tags develop-v20240301
-mv develop-v20240301 rkbin
+git clone https://github.com/rockchip-linux/rkbin.git -b master
 \rm -rf u-boot
-git clone https://github.com/orangepi-xunlong/u-boot-orangepi -b v2024.01 --depth=1
-mv u-boot-orangepi u-boot
+git clone --depth=1 -b v2026.10 https://source.denx.de/u-boot/u-boot.git
+sed -i '/#include <openssl\/engine.h>/a \
+#define ENGINE_load_builtin_engines() do {} while (0)\n\
+#define ENGINE_by_id(id) NULL\n\
+#define ENGINE_init(e) 0\n\
+#define ENGINE_set_default_RSA(e) 0\n\
+#define ENGINE_ctrl_cmd_string(e, cmd, arg, opt) 0\n\
+#define ENGINE_free(e) 0\n\
+#define ENGINE_finish(e) 0\n\
+#define ENGINE_get_id(e) ""\n\
+#define ENGINE_load_private_key(e, id, ui, cb) NULL\n\
+#define ENGINE_load_public_key(e, id, ui, cb) NULL' u-boot/lib/rsa/rsa-sign.c
+
+To boot extlinux:
 vi ./u-boot/configs/orangepi-5-plus-rk3588_defconfig ( append
+CONFIG_MMC_SDHCI_SDMA=y
+CONFIG_NVME=y
+CONFIG_CMD_NVME=y
 CONFIG_BOOTMETH_EXTLINUX=y
 CONFIG_BOOTMETH_EXTLINUX_PXE=y
 CONFIG_BOOTSTD=y
 CONFIG_BOOTSTD_FULL=y
 CONFIG_BOOTFLOW=y
 CONFIG_BOOTFLOW_FULL=y
+CONFIG_BLOBLIST=y
+CONFIG_BLOBLIST_ALLOC=y
 )
-vi u-boot/scripts/dtc/pylibfdt/libfdt.i_shipped search SWIG_Python_AppendOutput add ,1 after val buff
+
+To boot uefi:
+vi ./u-boot/configs/orangepi-5-plus-rk3588_defconfig ( append
+CONFIG_MMC_SDHCI_SDMA=y
+CONFIG_NVME=y
+CONFIG_CMD_NVME=y
+CONFIG_EFI_PARTITION=y
+CONFIG_PARTITION_TYPE_GUID=y
+CONFIG_CMD_GPT=y
+CONFIG_CMD_PART=y
+CONFIG_CMD_FS_UUID=y
+CONFIG_CMD_FAT=y
+CONFIG_FS_FAT=y
+CONFIG_CMD_MMC=y
+CONFIG_EFI_LOADER=y
+CONFIG_CMD_BOOTEFI=y
+CONFIG_BLOBLIST=y
+CONFIG_BLOBLIST_ALLOC=y
+)
+
 make -f Makefile.opi5 u-boot
-The resulta are in ./out/idbloader.img
-                        /u-boot.itb
+
+The resulta are in ./out/idbloader.img  u-boot.itb
+
+Plugin sdcard to PC.
+sudo ./mkubootopi5.sh
+Eject sdcard from PC.
 
 -----------------------------------------------------------------
 
