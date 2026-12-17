@@ -64,8 +64,8 @@ set menu_color_highlight=white/green
 
 menuentry "Boot UUID" {
     search --no-floppy --fs-uuid --set=root d9f66b23-9b3d-4c90-9f58-ccf99c0e88fa
-    echo    'Loading Linux 7.2.0-dirty ...'
-    linux /boot/vmlinuz-7.2.0-dirty root=LABEL=rootfs rootwait rw rootdelay=10
+    echo    'Loading Linux 7.3.0-dirty ...'
+    linux /boot/vmlinuz-7.3.0-dirty root=LABEL=rootfs rootwait rw rootdelay=10
     echo    'Loading initial ramdisk ...'
     initrd /boot/initrd.img-7.3.0-15-generic
     devicetree /boot/dtb/rockchip/rk3588-orangepi-5-plus.dtb
@@ -126,10 +126,10 @@ set menu_color_highlight=white/green
 
 menuentry "Boot UUID" {
     search --no-floppy --fs-uuid --set=root 7931596e-eb02-47cf-b7bf-f853aa110889
-    echo    'Loading Linux 7.2.0-dirty ...'
-    linux /boot/vmlinuz-7.2.0-dirty root=LABEL=rootfs rootwait rw rootdelay=10
+    echo    'Loading Linux 7.3.0-dirty ...'
+    linux /boot/vmlinuz-7.3.0-dirty root=LABEL=rootfs rootwait rw rootdelay=10
     echo    'Loading initial ramdisk ...'
-    initrd /boot/initrd.img-7.2.0-dirty
+    initrd /boot/initrd.img-7.3.0-dirty
     devicetree /boot/dtb/rockchip/rk3588-orangepi-5-plus.dtb
 }
 )

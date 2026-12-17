@@ -14,12 +14,6 @@ builduboot:
 	cd u-boot; \
 	make mrproper; \
 	make ARCH=arm rock-pi-4-rk3399_defconfig; \
-	./scripts/config --disable FIT_SIGNATURE; \
-	./scripts/config --disable TOOLS_LIBCRYPTO; \
-	./scripts/config --disable BLOBLIST; \
-	./scripts/config --disable SPL_BLOBLIST; \
-	./scripts/config --set-val USB_PGOOD_DELAY 2000; \
-	make ARCH=arm olddefconfig; \
 	make ARCH=arm -j$$(nproc) all
 
 postbuilduboot:

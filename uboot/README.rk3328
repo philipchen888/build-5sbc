@@ -1,9 +1,26 @@
 Compile uboot:
 
-Note: Use PC fedora 44 to compile u-boot v2025.10
-
 \rm -rf u-boot
 git clone --depth=1 -b v2025.10 https://source.denx.de/u-boot/u-boot.git
+
+Do follows only when host is macbookairm5 UTM fedora 45: (
+sudo dnf install -y qemu-user-static-x86 qemu-user-binfmt podman
+sudo systemctl restart systemd-binfmt
+sed -i 's/PyString_FromString/PyUnicode_FromString/g' u-boot/scripts/dtc/pylibfdt/libfdt.i_shipped
+sed -i 's/PyString_AsString/PyBytes_AsString/g' u-boot/scripts/dtc/pylibfdt/libfdt.i_shipped
+sed -i 's/PyInt_AsLong/PyLong_AsLong/g' u-boot/scripts/dtc/pylibfdt/libfdt.i_shipped
+sed -i '/#include <openssl\/engine.h>/a \
+#define ENGINE_load_builtin_engines() do {} while (0)\n\
+#define ENGINE_by_id(id) NULL\n\
+#define ENGINE_init(e) 0\n\
+#define ENGINE_set_default_RSA(e) 0\n\
+#define ENGINE_ctrl_cmd_string(e, cmd, arg, opt) 0\n\
+#define ENGINE_free(e) 0\n\
+#define ENGINE_finish(e) 0\n\
+#define ENGINE_get_id(e) ""\n\
+#define ENGINE_load_private_key(e, id, ui, cb) NULL\n\
+#define ENGINE_load_public_key(e, id, ui, cb) NULL' u-boot/lib/rsa/rsa-sign.c
+)
 
 To boot extlinux:
 vi ./u-boot/configs/roc-cc-rk3328_defconfig ( append:
@@ -29,7 +46,8 @@ CONFIG_EFI_LOADER=y
 CONFIG_CMD_BOOTEFI=y
 )
 
-make -f Makefile.rk3328 u-boot
+(PC fedora 44)  make -f Makefile.rk3328 u-boot
+(mac fedora 45) make -f Makefile.rk3328.mac u-boot
 
 The results are in ./u-boot/idbloader.img uboot.img trust.img
 

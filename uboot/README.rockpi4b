@@ -1,7 +1,5 @@
 Compile uboot:
 
-# git clone https://github.com/radxa/rkbin.git -b master --tags develop-v20240301
-# mv develop-v20240301 rkbin
 git clone https://github.com/rockchip-linux/rkbin.git -b master
 \rm -rf u-boot
 git clone --depth=1 -b v2026.10 https://source.denx.de/u-boot/u-boot.git
@@ -28,8 +26,6 @@ CONFIG_BOOTSTD=y
 CONFIG_BOOTSTD_FULL=y
 CONFIG_BOOTFLOW=y
 CONFIG_BOOTFLOW_FULL=y
-CONFIG_BLOBLIST=y
-CONFIG_BLOBLIST_ALLOC=y
 )
 
 To boot uefi:
@@ -47,8 +43,6 @@ CONFIG_FS_FAT=y
 CONFIG_CMD_MMC=y
 CONFIG_EFI_LOADER=y
 CONFIG_CMD_BOOTEFI=y
-CONFIG_BLOBLIST=y
-CONFIG_BLOBLIST_ALLOC=y
 )
 make -f Makefile.rockpi4b u-boot
 
@@ -58,12 +52,14 @@ The results are in ./out/uboot-trust-spi.img
 
 Program spi nor flash with u-boot:
 
+cd ~/Downloads
 wget https://github.com/radxa/rock-pi-images-released/releases/download/v20210824/rockpi4b_debian_buster_xfce4_arm64_20210824_0233-gpt.img.gz
 gunzip rockpi4b_debian_buster_xfce4_arm64_20210824_0233-gpt.img.gz
 
 Unplug EMMC/USB-SATA-SSD/NVMe-SSD from rockpi4b
 Burn rockpi4b_debian_buster_xfce4_arm64_20210824_0233-gpt.img to sdcard.
 Plugin sdcard to PC.
+cd ~/build-5sbc/uboot
 sudo umount /dev/sda*
 sudo dd if=../../Downloads/rockpi4b_debian_buster_xfce4_arm64_20210824_0233-gpt.img of=/dev/sda bs=4096 conv=notrunc,fsync status=progress
 sudo mount /dev/sda4 /mnt

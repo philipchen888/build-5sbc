@@ -68,8 +68,6 @@ CONFIG_BOOTSTD=y
 CONFIG_BOOTSTD_FULL=y
 CONFIG_BOOTFLOW=y
 CONFIG_BOOTFLOW_FULL=y
-CONFIG_BLOBLIST=y
-CONFIG_BLOBLIST_ALLOC=y
 )
 
 To boot uefi:
@@ -87,13 +85,11 @@ CONFIG_FS_FAT=y
 CONFIG_CMD_MMC=y
 CONFIG_EFI_LOADER=y
 CONFIG_CMD_BOOTEFI=y
-CONFIG_BLOBLIST=y
-CONFIG_BLOBLIST_ALLOC=y
 )
 
 make -f Makefile.opi5 u-boot
 
-The resulta are in ./out/idbloader.img  u-boot.itb
+The resulta are in ./u-boot/idbloader.img  u-boot.itb
 
 Plugin sdcard to PC.
 sudo ./mkubootopi5.sh

@@ -102,8 +102,8 @@ set menu_color_highlight=white/green
 
 menuentry "Boot UUID" {
     search --no-floppy --fs-uuid --set=root d694e093-a4ab-4a25-a9a4-d9b3ec7ba389
-    echo    'Loading Linux 7.2.0-dirty ...'
-    linux /boot/vmlinuz-7.2.0-dirty root=LABEL=rootfs rootwait rw rootdelay=10
+    echo    'Loading Linux 7.3.0-dirty ...'
+    linux /boot/vmlinuz-7.3.0-dirty root=LABEL=rootfs rootwait rw rootdelay=10
     echo    'Loading initial ramdisk ...'
     initrd /boot/initrd.img-7.3.6+deb14-arm64
     devicetree /boot/dtb/rockchip/rk3588-orangepi-5-plus.dtb
@@ -148,7 +148,7 @@ sync
 free
 sudo update-initramfs -u -k $(uname -r)
 sudo vi /boot/grub/grub.cfg ( change to:
-   initrd /boot/initrd.img-7.2.0-dirty
+   initrd /boot/initrd.img-7.3.0-dirty
 )
 sync
 sudo reboot

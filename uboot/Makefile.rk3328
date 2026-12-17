@@ -9,7 +9,7 @@ builduboot:
 	\rm -rf out; mkdir out;
 	cd u-boot; \
 	make clean; \
-	make ARCH=arm NO_PYLIBFDT=1 roc-cc-rk3328_defconfig; \
+	make ARCH=arm roc-cc-rk3328_defconfig; \
 	make all -j1
 
 postbuilduboot:
